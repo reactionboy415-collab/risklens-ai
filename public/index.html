@@ -20,45 +20,43 @@
     }
 
     [data-theme="dark"] {
-      --bg: #030407;
-      --bg-stage: #07090f;
-      --bg-card: rgba(10, 13, 22, 0.72);
-      --bg-input: rgba(5, 7, 13, 0.85);
-      --border: rgba(255, 255, 255, 0.1);
-      --border-strong: rgba(255, 255, 255, 0.24);
-      --text: #f6f7fb;
+      --bg: #030406;
+      --bg-card: rgba(10, 12, 20, 0.72);
+      --bg-input: rgba(5, 7, 13, 0.9);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --text: #f7f8fc;
       --text-muted: #9aa3b2;
       --text-soft: #5f687a;
       --accent: #f59e0b;
       --accent-2: #38bdf8;
-      --accent-eq: #818cf8;
+      --accent-red: #ef4444;
       --good: #34d399;
-      --bad: #fb7185;
       --ghost-text: rgba(255, 255, 255, 0.045);
-      --nav-bg: rgba(8, 10, 18, 0.65);
-      --btn-bg: #f6f7fb;
+      --nav-bg: rgba(8, 10, 16, 0.7);
+      --btn-bg: #f7f8fc;
       --btn-text: #04050a;
+      --orbit-line: rgba(255, 255, 255, 0.08);
     }
 
     [data-theme="light"] {
-      --bg: #f4f3ef;
-      --bg-stage: #eae8e1;
-      --bg-card: rgba(255, 255, 255, 0.82);
-      --bg-input: rgba(244, 243, 239, 0.9);
+      --bg: #f2f1ed;
+      --bg-card: rgba(255, 255, 255, 0.86);
+      --bg-input: rgba(242, 241, 237, 0.95);
       --border: rgba(10, 14, 25, 0.12);
-      --border-strong: rgba(10, 14, 25, 0.28);
-      --text: #0a0d16;
+      --border-strong: rgba(10, 14, 25, 0.3);
+      --text: #090c14;
       --text-muted: #4b5563;
       --text-soft: #6b7280;
       --accent: #d97706;
       --accent-2: #0284c7;
-      --accent-eq: #4f46e5;
+      --accent-red: #dc2626;
       --good: #059669;
-      --bad: #e11d48;
-      --ghost-text: rgba(10, 13, 22, 0.055);
-      --nav-bg: rgba(255, 255, 255, 0.72);
-      --btn-bg: #0a0d16;
+      --ghost-text: rgba(9, 12, 20, 0.06);
+      --nav-bg: rgba(255, 255, 255, 0.76);
+      --btn-bg: #090c14;
       --btn-text: #ffffff;
+      --orbit-line: rgba(9, 12, 20, 0.09);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -72,7 +70,7 @@
       transition: background 0.45s var(--ease), color 0.35s var(--ease);
     }
 
-    /* Full-Screen Fixed 3D WebGL Stage */
+    /* Full-Screen 3D WebGL Stage */
     #webgl-stage {
       position: fixed;
       inset: 0;
@@ -82,22 +80,31 @@
       pointer-events: none;
     }
 
-    /* Cinematic Vignette & Subtle Grain */
-    .vignette {
+    /* Editorial Orbital Arcs (Mr L Production inspired) */
+    .orbital-overlay {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 45%, transparent 32%, var(--bg) 96%);
-      opacity: 0.85;
+      background:
+        radial-gradient(circle at 50% 48%, transparent 30%, var(--bg) 96%),
+        repeating-linear-gradient(to right, transparent 0 119px, rgba(255,255,255,0.015) 120px);
+    }
+    .orbit-ring-svg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(1100px, 120vw);
+      height: min(1100px, 120vw);
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.7;
     }
 
-    .content-layer {
-      position: relative;
-      z-index: 2;
-    }
+    .content-layer { position: relative; z-index: 2; }
 
-    /* Floating Minimal Navbar (Mr L + Mindly hybrid) */
+    /* Minimal Liquid Pill Navbar */
     header {
       position: fixed;
       top: 18px;
@@ -107,17 +114,18 @@
       padding: 0 22px;
     }
     .nav {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 16px 10px 20px;
+      padding: 10px 14px 10px 20px;
       border-radius: 999px;
       background: var(--nav-bg);
       border: 1px solid var(--border);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
     }
     .brand {
       display: inline-flex;
@@ -137,20 +145,16 @@
       color: var(--btn-text);
       display: grid;
       place-items: center;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 800;
     }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
+    .nav-links { display: flex; align-items: center; gap: 18px; }
     .nav-links a {
       color: var(--text-muted);
       text-decoration: none;
       font-size: 0.82rem;
       font-weight: 500;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       transition: color 0.2s;
     }
     .nav-links a:hover { color: var(--text); }
@@ -174,30 +178,57 @@
     .pill-cta {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 18px;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 20px;
       border-radius: 999px;
       background: var(--btn-bg);
       color: var(--btn-text);
       text-decoration: none;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      border: none;
+      border: 1px solid transparent;
       cursor: pointer;
-      transition: transform 0.22s var(--ease), opacity 0.2s;
+      transition: transform 0.22s var(--ease), box-shadow 0.25s var(--ease), opacity 0.2s;
     }
-    .pill-cta:hover { transform: translateY(-1px) scale(1.02); }
+    .pill-cta:hover:not(:disabled) { transform: translateY(-1px) scale(1.02); box-shadow: 0 10px 28px rgba(245, 158, 11, 0.22); }
 
-    .wrap { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+    /* Processing / Analyzing Button State */
+    .run-btn.is-processing {
+      position: relative;
+      background: linear-gradient(110deg, #111827 25%, #1e293b 45%, #111827 65%);
+      background-size: 220% 100%;
+      color: #f8fafc;
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+      animation: btnShimmer 1.4s linear infinite;
+      cursor: wait;
+    }
+    @keyframes btnShimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #38bdf8;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Cinematic Full-Viewport Hero (TurboTweak + FOCUS + Mr L) */
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero */
     .hero {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       position: relative;
-      padding: 110px 0 60px;
+      padding: 112px 0 64px;
     }
     .bg-word {
       position: absolute;
@@ -205,7 +236,7 @@
       left: 50%;
       transform: translate(-50%, -52%);
       font-family: var(--font-display);
-      font-size: clamp(6.5rem, 21vw, 19rem);
+      font-size: clamp(6.5rem, 22vw, 20rem);
       font-weight: 700;
       letter-spacing: 0.08em;
       color: var(--ghost-text);
@@ -216,15 +247,31 @@
     }
     .hero-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1.05fr 0.9fr 0.95fr;
       align-items: center;
       gap: 24px;
     }
+    .hero-kicker {
+      font-size: 0.74rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-kicker::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
     .hero-left h1 {
       font-family: var(--font-display);
-      font-size: clamp(2.8rem, 5.2vw, 4.6rem);
+      font-size: clamp(2.9rem, 5.4vw, 4.9rem);
       font-weight: 700;
-      line-height: 0.98;
+      line-height: 0.96;
       letter-spacing: -0.04em;
       margin-bottom: 18px;
     }
@@ -238,10 +285,10 @@
     .hero-left p {
       color: var(--text-muted);
       font-size: 0.98rem;
-      max-width: 340px;
-      margin-bottom: 24px;
+      max-width: 360px;
+      margin-bottom: 26px;
     }
-    .hero-spacer { min-height: 300px; } /* Open center window for the 3D Prism */
+    .hero-spacer { min-height: 320px; }
 
     .hero-right {
       display: flex;
@@ -256,25 +303,25 @@
       border-radius: 18px;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      backdrop-filter: blur(18px);
+      backdrop-filter: blur(20px);
       transition: transform 0.25s var(--ease), border-color 0.25s;
     }
-    .spec-box:hover { transform: translateX(-6px); border-color: var(--border-strong); }
-    .spec-k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-soft); margin-bottom: 4px; }
-    .spec-v { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; }
+    .spec-box:hover { transform: translateX(-8px); border-color: var(--border-strong); }
+    .spec-k { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-soft); margin-bottom: 4px; }
+    .spec-v { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; letter-spacing: -0.03em; }
     .spec-s { font-size: 0.78rem; color: var(--text-muted); }
 
     .scroll-cue {
       position: absolute;
-      bottom: 26px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--text-soft);
     }
@@ -290,17 +337,17 @@
       100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
     }
 
-    /* Scroll Story Chapters (triggers 3D pose shifts!) */
+    /* Scroll Story Chapters */
     .story-band {
-      min-height: 75vh;
+      min-height: 70vh;
       display: grid;
       grid-template-columns: 1fr 1fr;
       align-items: center;
       gap: 40px;
-      padding: 80px 0;
+      padding: 72px 0;
     }
     .story-card {
-      padding: 32px;
+      padding: 34px;
       border-radius: 26px;
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -308,7 +355,7 @@
     }
     .story-num {
       font-family: var(--font-display);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       letter-spacing: 0.16em;
       color: var(--accent);
       margin-bottom: 10px;
@@ -316,8 +363,8 @@
     }
     .story-card h2 {
       font-family: var(--font-display);
-      font-size: clamp(1.9rem, 3.4vw, 2.8rem);
-      line-height: 1.08;
+      font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+      line-height: 1.06;
       letter-spacing: -0.03em;
       margin-bottom: 14px;
     }
@@ -327,15 +374,15 @@
     .workbench-sec { padding: 80px 0 90px; }
     .sec-title {
       font-family: var(--font-display);
-      font-size: clamp(2rem, 3.6vw, 3rem);
-      letter-spacing: -0.03em;
+      font-size: clamp(2.1rem, 3.8vw, 3.1rem);
+      letter-spacing: -0.035em;
       margin-bottom: 10px;
     }
     .sec-sub { color: var(--text-muted); max-width: 560px; margin-bottom: 32px; }
 
     .wb-grid {
       display: grid;
-      grid-template-columns: 370px 1fr;
+      grid-template-columns: 375px 1fr;
       gap: 22px;
       align-items: start;
     }
@@ -391,7 +438,7 @@
     input[type="number"]:focus, select:focus { border-color: var(--accent-2); }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
-    .run-btn { width: 100%; padding: 13px; font-size: 0.92rem; margin-top: 8px; justify-content: center; }
+    .run-btn { width: 100%; padding: 13px; font-size: 0.92rem; margin-top: 8px; }
     .status-line { margin-top: 10px; font-size: 0.75rem; color: var(--text-soft); text-align: center; }
 
     .metrics {
@@ -407,11 +454,11 @@
       border: 1px solid var(--border);
     }
     .m-k { font-size: 0.72rem; color: var(--text-soft); margin-bottom: 4px; }
-    .m-v { font-family: var(--font-display); font-size: 1.38rem; font-weight: 700; }
+    .m-v { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; }
     .m-s { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
 
     .chart-wrap {
-      height: 290px;
+      height: 295px;
       padding: 14px;
       border-radius: 18px;
       background: var(--bg-input);
@@ -470,7 +517,7 @@
     .reveal.in { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 980px) {
-      .hero-grid { grid-template-columns: 1fr; text-align: left; }
+      .hero-grid { grid-template-columns: 1fr; }
       .hero-spacer { display: none; }
       .hero-right { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
       .story-band { grid-template-columns: 1fr; min-height: auto; padding: 48px 0; }
@@ -482,13 +529,18 @@
 </head>
 <body>
   <canvas id="webgl-stage"></canvas>
-  <div class="vignette"></div>
+  <div class="orbital-overlay"></div>
+  <svg class="orbit-ring-svg" viewBox="0 0 800 800" fill="none">
+    <circle cx="400" cy="400" r="340" stroke="var(--orbit-line)" stroke-width="1" stroke-dasharray="4 8" />
+    <circle cx="400" cy="400" r="260" stroke="var(--orbit-line)" stroke-width="1" />
+    <line x1="40" y1="400" x2="760" y2="400" stroke="var(--orbit-line)" stroke-width="1" />
+  </svg>
 
   <div class="content-layer">
     <header>
       <nav class="nav">
         <a class="brand" href="#">
-          <span class="brand-star">R</span>
+          <span class="brand-star">✦</span>
           RiskLens AI
         </a>
         <div class="nav-links">
@@ -500,7 +552,7 @@
         </div>
         <div class="nav-right">
           <button id="themeToggle" class="theme-btn" title="Toggle Theme">☀️</button>
-          <a href="#simulator" class="pill-cta">Run Backtest ↗</a>
+          <a href="#simulator" class="pill-cta">Launch App ↗</a>
         </div>
       </nav>
     </header>
@@ -511,9 +563,10 @@
         <div class="bg-word">FOCUS</div>
         <div class="hero-grid">
           <div class="hero-left">
+            <div class="hero-kicker">AI in Finance • Educational Only</div>
             <h1>Master risk.<br />Outthink the <span>noise.</span></h1>
             <p>Scroll to shift the 3D allocation gyro in real time—then stress-test Equity, Gold, and FD against a fair baseline.</p>
-            <a href="#simulator" class="pill-cta" style="padding:12px 24px;font-size:0.9rem;">Enter Workbench →</a>
+            <a href="#simulator" class="pill-cta" style="padding:12px 26px;font-size:0.9rem;">Enter Workbench →</a>
           </div>
           <div class="hero-spacer"></div>
           <div class="hero-right">
@@ -540,23 +593,23 @@
         </div>
       </section>
 
-      <!-- 2. Scroll Story Chapter (3D Pose Shift #2) -->
+      <!-- 2. Story Chapter 1 -->
       <section id="story" class="story-band reveal">
         <div class="story-card">
           <div class="story-num">01 / Deterministic First</div>
           <h2>Zero hallucinated numbers.</h2>
-          <p>Every ring you see represents a real asset class. Server-side math computes CAGR, volatility, Sharpe ratio (6% risk-free rate), and pure-index Max Drawdown before any AI narrative is generated.</p>
+          <p>Every ring represents a live asset class. Server-side math computes CAGR, volatility, Sharpe ratio (6% risk-free rate), and pure-index Max Drawdown before any AI narrative is generated.</p>
         </div>
         <div></div>
       </section>
 
-      <!-- 3. Scroll Story Chapter (3D Pose Shift #3) -->
+      <!-- 3. Story Chapter 2 -->
       <section id="limitations" class="story-band reveal">
         <div></div>
         <div class="story-card">
           <div class="story-num">02 / Radical Honesty</div>
           <h2>We show where the model fails.</h2>
-          <p>No guaranteed-return claims. Our 10-year synthetic educational backtest excludes taxes, brokerage, exit loads, slippage, and inflation—so judges and students can verify every assumption directly.</p>
+          <p>No guaranteed-return claims. Our 10-year synthetic educational backtest excludes taxes, brokerage, exit loads, slippage, and inflation—so every assumption stays transparent and verifiable.</p>
         </div>
       </section>
 
@@ -648,7 +701,7 @@
                 <span>AI Risk & Limitation Explainer</span>
                 <span id="modeBadge">Mode: ready</span>
               </div>
-              <p id="aiSummary">Run an analysis to compare your allocation against the baseline and inspect risk-adjusted performance.</p>
+              <p id="aiSummary">Click <strong>Run Risk Analysis</strong> to compare your allocation against the baseline and inspect risk-adjusted performance.</p>
             </div>
 
             <div class="actions-row">
@@ -682,38 +735,29 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
 
-    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
-    scene.add(ambient);
-    const keyLight = new THREE.DirectionalLight(0x38bdf8, 2.2);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const keyLight = new THREE.DirectionalLight(0x38bdf8, 2.4);
     keyLight.position.set(5, 6, 5);
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0xf59e0b, 1.8);
+    const rimLight = new THREE.DirectionalLight(0xf59e0b, 2.0);
     rimLight.position.set(-6, -3, 4);
     scene.add(rimLight);
 
     const gyro = new THREE.Group();
     scene.add(gyro);
 
-    // Core faceted risk prism
-    const coreGeo = new THREE.OctahedronGeometry(1.05, 0);
-    const coreMat = new THREE.MeshStandardMaterial({
-      color: 0x0f172a,
-      metalness: 0.9,
-      roughness: 0.15,
-      emissive: 0x1e1b4b,
-      emissiveIntensity: 0.55
-    });
-    const core = new THREE.Mesh(coreGeo, coreMat);
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(1.05, 0),
+      new THREE.MeshStandardMaterial({ color: 0x0b1020, metalness: 0.92, roughness: 0.12, emissive: 0x1e1b4b, emissiveIntensity: 0.65 })
+    );
     gyro.add(core);
 
-    // Wireframe shell
     const wire = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.55, 0)),
-      new THREE.LineBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.45 })
+      new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.58, 0)),
+      new THREE.LineBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.45 })
     );
     gyro.add(wire);
 
-    // 3 Asset Allocation Rings (Indigo = Equity, Amber = Gold, Emerald = FD)
     const ringEq = new THREE.Mesh(
       new THREE.TorusGeometry(2.15, 0.055, 16, 120),
       new THREE.MeshStandardMaterial({ color: 0x818cf8, metalness: 0.85, roughness: 0.2, emissive: 0x312e81, emissiveIntensity: 0.4 })
@@ -731,11 +775,10 @@
     ringFd.rotation.x = -0.7;
     gyro.add(ringEq, ringGd, ringFd);
 
-    // Subtle Starfield Particles
     const starGeo = new THREE.BufferGeometry();
-    const starCount = 260;
+    const starCount = 280;
     const starPos = new Float32Array(starCount * 3);
-    for (let i = 0; i < starCount * 3; i++) starPos[i] = (Math.random() - 0.5) * 26;
+    for (let i = 0; i < starCount * 3; i++) starPos[i] = (Math.random() - 0.5) * 28;
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
     const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.04, transparent: true, opacity: 0.55 }));
     scene.add(stars);
@@ -759,9 +802,7 @@
     function animate3D() {
       requestAnimationFrame(animate3D);
       const t = performance.now() * 0.0005;
-
-      // Scroll-driven "pose change": shift position, tilt, scale, and camera angle
-      const poseX = Math.sin(scrollProg * Math.PI * 2) * 1.9;
+      const poseX = Math.sin(scrollProg * Math.PI * 2) * 1.95;
       const poseY = Math.cos(scrollProg * Math.PI) * 0.35;
       const poseScale = 1 - Math.abs(scrollProg - 0.85) * 0.28;
 
@@ -769,8 +810,8 @@
       gyro.position.y += (poseY - gyro.position.y) * 0.06;
       gyro.scale.lerp(new THREE.Vector3(poseScale, poseScale, poseScale), 0.06);
 
-      gyro.rotation.y += ((scrollProg * Math.PI * 2.4 + targetMouseX + t * 0.35) - gyro.rotation.y) * 0.05;
-      gyro.rotation.x += ((scrollProg * Math.PI * 0.9 + targetMouseY) - gyro.rotation.x) * 0.05;
+      gyro.rotation.y += ((scrollProg * Math.PI * 2.5 + targetMouseX + t * 0.35) - gyro.rotation.y) * 0.05;
+      gyro.rotation.x += ((scrollProg * Math.PI * 0.95 + targetMouseY) - gyro.rotation.x) * 0.05;
 
       core.rotation.y = -t * 0.7;
       wire.rotation.z = t * 0.25;
@@ -778,7 +819,7 @@
       ringGd.rotation.x = t * 0.32 - scrollProg * 2.2;
       ringFd.rotation.y = -t * 0.28 + scrollProg * 1.8;
 
-      camera.position.z += ((7.2 - scrollProg * 1.4) - camera.position.z) * 0.05;
+      camera.position.z += ((7.2 - scrollProg * 1.5) - camera.position.z) * 0.05;
       stars.rotation.y = t * 0.04;
       renderer.render(scene, camera);
     }
@@ -797,11 +838,10 @@
       if (lastBacktest) renderChart(lastBacktest);
     };
 
-    // Reveal Observer
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add("in"); }), { threshold: 0.12 });
     document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-    // --- SIMULATOR LOGIC ---
+    // --- SIMULATOR ---
     let chart = null;
     let lastBacktest = null;
     const PRESETS = { conservative: [20, 30, 50], balanced: [60, 20, 20], aggressive: [90, 10, 0] };
@@ -813,7 +853,6 @@
       $("eqVal").textContent = `${eq}%`;
       $("gdVal").textContent = `${gd}%`;
       $("fdVal").textContent = `${fd}%`;
-      // Physically scale the 3D rings to reflect live allocation!
       ringEq.scale.setScalar(0.75 + (eq / 100) * 0.45);
       ringGd.scale.setScalar(0.75 + (gd / 100) * 0.45);
       ringFd.scale.setScalar(0.75 + (fd / 100) * 0.45);
@@ -863,6 +902,8 @@
     async function runAnalysis() {
       const btn = $("runBtn");
       btn.disabled = true;
+      btn.classList.add("is-processing");
+      btn.innerHTML = `<span class="spinner"></span> Analyzing as processing...`;
       $("statusLine").textContent = "Computing backtest & risk summary...";
       try {
         const res = await fetch("/api/analyze", {
@@ -902,6 +943,8 @@
         $("statusLine").textContent = e.message;
       } finally {
         btn.disabled = false;
+        btn.classList.remove("is-processing");
+        btn.textContent = "Run Risk Analysis →";
       }
     }
 
