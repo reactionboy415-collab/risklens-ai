@@ -1,0 +1,9 @@
+{
+  "name": "risklens-ai",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "AI-powered portfolio risk explorer with deterministic math engine, fair baseline comparison, and honest limitations.",
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
