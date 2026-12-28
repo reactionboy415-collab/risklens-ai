@@ -92,19 +92,24 @@ function releaseSlot() {
 // --- Stage 1: Deterministic Financial Math Engine ---
 function simulateSeries(annualReturns, initial, monthlySip) {
   let value = initial;
-  let peak = initial;
-  let maxDrawdown = 0;
   let totalInvested = initial;
   const yearlyValues = [];
+
+  // Pure index tracking so SIP inflows do not mask market drawdowns
+  let indexVal = 100;
+  let indexPeak = 100;
+  let maxDrawdown = 0;
 
   for (const r of annualReturns) {
     const yearlySip = monthlySip * 12;
     value = (value + yearlySip) * (1 + r);
     totalInvested += yearlySip;
-    if (value > peak) peak = value;
-    const dd = peak > 0 ? (value - peak) / peak : 0;
-    if (dd < maxDrawdown) maxDrawdown = dd;
     yearlyValues.push(Math.round(value));
+
+    indexVal *= (1 + r);
+    if (indexVal > indexPeak) indexPeak = indexVal;
+    const dd = (indexVal - indexPeak) / indexPeak;
+    if (dd < maxDrawdown) maxDrawdown = dd;
   }
 
   const n = annualReturns.length;
@@ -283,9 +288,10 @@ export default async function handler(req, res) {
       setQuotaCookie(res, nextQuota);
       return res.status(200).json({
         ok: true,
-        mode: "kraya-ai + cached",
+        mode: `${cached.mode} + cached`,
         backtest,
         aiSummary: cached.aiSummary,
+        rawAiPreview: cached.rawAiPreview,
         meta: { ms: Date.now() - startedAt, remaining: Math.max(0, DAILY_LIMIT - nextQuota.count), cached: true }
       });
     }
@@ -299,8 +305,9 @@ export default async function handler(req, res) {
           const rawAi = await callKrayaAI(promptText);
           const aiSummary = sanitizeKrayaReply(rawAi, backtest);
           const mode = rawAi && aiSummary === rawAi.trim() ? "kraya-ai" : "deterministic-fallback";
-          resultCache.set(cacheKey, { aiSummary, mode, ts: Date.now() });
-          return { aiSummary, mode };
+          const rawAiPreview = rawAi ? rawAi.slice(0, 160) : null;
+          resultCache.set(cacheKey, { aiSummary, mode, rawAiPreview, ts: Date.now() });
+          return { aiSummary, mode, rawAiPreview };
         } finally {
           releaseSlot();
           inFlight.delete(cacheKey);
@@ -309,7 +316,7 @@ export default async function handler(req, res) {
       inFlight.set(cacheKey, workPromise);
     }
 
-    const { aiSummary, mode } = await workPromise;
+    const { aiSummary, mode, rawAiPreview } = await workPromise;
     const nextQuota = { count: quota.count + 1, day: quota.day };
     setQuotaCookie(res, nextQuota);
 
@@ -318,6 +325,7 @@ export default async function handler(req, res) {
       mode,
       backtest,
       aiSummary,
+      rawAiPreview,
       meta: { ms: Date.now() - startedAt, remaining: Math.max(0, DAILY_LIMIT - nextQuota.count), cached: false }
     });
   } catch (err) {
