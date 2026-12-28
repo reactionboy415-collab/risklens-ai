@@ -3,71 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RiskLens AI — Portfolio Backtest & Honest Risk Explorer</title>
-  <meta name="description" content="Test investment allocations against fair baselines with transparent historical data, drawdown stress metrics, and honest AI risk explanations." />
+  <title>RiskLens AI — 3D Portfolio Backtest & Honest Risk Explorer</title>
+  <meta name="description" content="Cinematic 3D portfolio risk explorer with deterministic backtesting, fair baseline comparison, and honest AI risk explanations." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <style>
     :root {
       --font-sans: "Inter", system-ui, -apple-system, sans-serif;
       --font-display: "Space Grotesk", system-ui, sans-serif;
       --font-serif: "Instrument Serif", Georgia, serif;
-      --radius-xl: 28px;
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-pill: 999px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     [data-theme="dark"] {
-      --bg: #05070e;
-      --bg-elev: rgba(14, 19, 34, 0.72);
-      --bg-card: rgba(15, 20, 38, 0.78);
-      --bg-card-solid: #0f1426;
-      --bg-input: rgba(7, 10, 20, 0.85);
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(99, 102, 241, 0.38);
-      --text: #f4f6fb;
-      --text-muted: #98a2b8;
-      --text-soft: #6b7690;
-      --accent: #6366f1;
+      --bg: #030407;
+      --bg-stage: #07090f;
+      --bg-card: rgba(10, 13, 22, 0.72);
+      --bg-input: rgba(5, 7, 13, 0.85);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text: #f6f7fb;
+      --text-muted: #9aa3b2;
+      --text-soft: #5f687a;
+      --accent: #f59e0b;
       --accent-2: #38bdf8;
-      --accent-glow: rgba(79, 70, 229, 0.36);
+      --accent-eq: #818cf8;
       --good: #34d399;
-      --warn: #fbbf24;
       --bad: #fb7185;
-      --grid-line: rgba(255, 255, 255, 0.035);
-      --nav-bg: rgba(10, 14, 28, 0.68);
-      --btn-primary-bg: #f8fafc;
-      --btn-primary-text: #060913;
-      --shadow-card: 0 24px 64px rgba(0, 0, 0, 0.55);
+      --ghost-text: rgba(255, 255, 255, 0.045);
+      --nav-bg: rgba(8, 10, 18, 0.65);
+      --btn-bg: #f6f7fb;
+      --btn-text: #04050a;
     }
 
     [data-theme="light"] {
-      --bg: #f7f6f2;
-      --bg-elev: rgba(255, 255, 255, 0.78);
-      --bg-card: rgba(255, 255, 255, 0.92);
-      --bg-card-solid: #ffffff;
-      --bg-input: #f2f1ec;
-      --border: rgba(15, 23, 42, 0.09);
-      --border-strong: rgba(79, 70, 229, 0.3);
-      --text: #0f172a;
-      --text-muted: #475569;
-      --text-soft: #64748b;
-      --accent: #4f46e5;
+      --bg: #f4f3ef;
+      --bg-stage: #eae8e1;
+      --bg-card: rgba(255, 255, 255, 0.82);
+      --bg-input: rgba(244, 243, 239, 0.9);
+      --border: rgba(10, 14, 25, 0.12);
+      --border-strong: rgba(10, 14, 25, 0.28);
+      --text: #0a0d16;
+      --text-muted: #4b5563;
+      --text-soft: #6b7280;
+      --accent: #d97706;
       --accent-2: #0284c7;
-      --accent-glow: rgba(79, 70, 229, 0.14);
+      --accent-eq: #4f46e5;
       --good: #059669;
-      --warn: #d97706;
       --bad: #e11d48;
-      --grid-line: rgba(15, 23, 42, 0.04);
-      --nav-bg: rgba(255, 255, 255, 0.78);
-      --btn-primary-bg: #0f172a;
-      --btn-primary-text: #ffffff;
-      --shadow-card: 0 20px 50px rgba(15, 23, 42, 0.08);
+      --ghost-text: rgba(10, 13, 22, 0.055);
+      --nav-bg: rgba(255, 255, 255, 0.72);
+      --btn-bg: #0a0d16;
+      --btn-text: #ffffff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -76,82 +67,57 @@
       font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
       overflow-x: hidden;
       line-height: 1.55;
-      transition: background 0.4s var(--ease), color 0.35s var(--ease);
+      transition: background 0.45s var(--ease), color 0.35s var(--ease);
     }
 
-    /* Ambient Background (Flytech + TurboTweak inspired) */
-    .ambient {
+    /* Full-Screen Fixed 3D WebGL Stage */
+    #webgl-stage {
       position: fixed;
       inset: 0;
-      pointer-events: none;
+      width: 100vw;
+      height: 100vh;
       z-index: 0;
-      overflow: hidden;
-    }
-    .ambient::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-      background-size: 72px 72px;
-      mask-image: radial-gradient(ellipse 80% 60% at 50% 18%, #000 35%, transparent 100%);
-    }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.75;
-      animation: drift 16s ease-in-out infinite alternate;
-    }
-    .orb-1 {
-      width: 560px; height: 560px;
-      top: -160px; left: 50%; transform: translateX(-50%);
-      background: radial-gradient(circle, var(--accent-glow), transparent 70%);
-    }
-    .orb-2 {
-      width: 420px; height: 420px;
-      top: 220px; right: -120px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.22), transparent 70%);
-      animation-delay: -5s;
-    }
-    @keyframes drift {
-      from { transform: translate(-50%, 0) scale(1); }
-      to   { transform: translate(-46%, 28px) scale(1.06); }
+      pointer-events: none;
     }
 
-    .wrap {
-      position: relative;
+    /* Cinematic Vignette & Subtle Grain */
+    .vignette {
+      position: fixed;
+      inset: 0;
       z-index: 1;
-      max-width: 1200px;
-      margin: 0 auto;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, transparent 32%, var(--bg) 96%);
+      opacity: 0.85;
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Floating Minimal Navbar (Mr L + Mindly hybrid) */
+    header {
+      position: fixed;
+      top: 18px;
+      left: 0;
+      right: 0;
+      z-index: 50;
       padding: 0 22px;
     }
-
-    /* Floating Glass Pill Navbar (Mindly inspired) */
-    header {
-      position: sticky;
-      top: 16px;
-      z-index: 50;
-      padding: 0 18px;
-    }
     .nav {
-      max-width: 1120px;
+      max-width: 1220px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 10px 14px 10px 18px;
+      padding: 10px 16px 10px 20px;
+      border-radius: 999px;
       background: var(--nav-bg);
+      border: 1px solid var(--border);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-pill);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
     }
     .brand {
       display: inline-flex;
@@ -161,285 +127,224 @@
       color: var(--text);
       font-family: var(--font-display);
       font-weight: 700;
-      font-size: 1.02rem;
+      font-size: 1rem;
       letter-spacing: -0.02em;
     }
-    .brand-mark {
-      width: 30px; height: 30px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    .brand-star {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: var(--btn-bg);
+      color: var(--btn-text);
       display: grid;
       place-items: center;
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.9rem;
-      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.4);
+      font-size: 0.82rem;
+      font-weight: 800;
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.03);
+      gap: 20px;
     }
     .nav-links a {
-      text-decoration: none;
       color: var(--text-muted);
-      font-size: 0.84rem;
+      text-decoration: none;
+      font-size: 0.82rem;
       font-weight: 500;
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      transition: all 0.22s var(--ease);
+      letter-spacing: 0.02em;
+      transition: color 0.2s;
     }
-    .nav-links a:hover {
-      color: var(--text);
-      background: rgba(99, 102, 241, 0.14);
-    }
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .icon-btn {
-      width: 36px; height: 36px;
+    .nav-links a:hover { color: var(--text); }
+    .nav-sep { color: var(--border-strong); font-size: 0.7rem; }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .theme-btn {
+      width: 34px; height: 34px;
       border-radius: 50%;
       border: 1px solid var(--border);
-      background: var(--bg-card);
+      background: transparent;
       color: var(--text);
       cursor: pointer;
       display: grid;
       place-items: center;
-      font-size: 1rem;
-      transition: transform 0.22s var(--ease), border-color 0.22s var(--ease);
+      font-size: 0.95rem;
+      transition: border-color 0.2s, transform 0.2s;
     }
-    .icon-btn:hover { transform: translateY(-1px) scale(1.04); border-color: var(--border-strong); }
+    .theme-btn:hover { border-color: var(--border-strong); transform: scale(1.08); }
 
-    .btn {
+    .pill-cta {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 20px;
-      border-radius: var(--radius-pill);
-      font-size: 0.88rem;
-      font-weight: 600;
+      gap: 6px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
       text-decoration: none;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: transform 0.22s var(--ease), box-shadow 0.25s var(--ease), background 0.25s var(--ease);
-    }
-    .btn-primary {
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
-    }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(99, 102, 241, 0.28); }
-    .btn-ghost {
-      background: var(--bg-card);
-      color: var(--text);
-      border-color: var(--border);
-    }
-    .btn-ghost:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-
-    /* Hero Section */
-    .hero {
-      display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
-      gap: 44px;
-      align-items: center;
-      padding: 72px 0 64px;
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-strong);
-      background: rgba(99, 102, 241, 0.1);
-      color: var(--accent-2);
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      margin-bottom: 22px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.22s var(--ease), opacity 0.2s;
     }
-    .eyebrow-dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: var(--good);
-      box-shadow: 0 0 10px var(--good);
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .pill-cta:hover { transform: translateY(-1px) scale(1.02); }
 
-    h1 {
-      font-family: var(--font-display);
-      font-size: clamp(2.6rem, 5.4vw, 4.35rem);
-      font-weight: 700;
-      line-height: 1.03;
-      letter-spacing: -0.035em;
-      margin-bottom: 20px;
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+
+    /* Cinematic Full-Viewport Hero (TurboTweak + FOCUS + Mr L) */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      padding: 110px 0 60px;
     }
-    h1 .serif-italic {
+    .bg-word {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -52%);
+      font-family: var(--font-display);
+      font-size: clamp(6.5rem, 21vw, 19rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ghost-text);
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: center;
+      gap: 24px;
+    }
+    .hero-left h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 5.2vw, 4.6rem);
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      margin-bottom: 18px;
+    }
+    .hero-left h1 span {
       font-family: var(--font-serif);
       font-style: italic;
       font-weight: 400;
       font-size: 1.08em;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--accent);
     }
-    .hero-sub {
-      font-size: 1.05rem;
+    .hero-left p {
       color: var(--text-muted);
-      max-width: 520px;
-      margin-bottom: 28px;
+      font-size: 0.98rem;
+      max-width: 340px;
+      margin-bottom: 24px;
     }
-    .hero-cta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 38px;
-    }
-    .hero-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 28px;
-      padding-top: 22px;
-      border-top: 1px solid var(--border);
-    }
-    .stat-num {
-      font-family: var(--font-display);
-      font-size: 1.55rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-    }
-    .stat-lbl {
-      font-size: 0.78rem;
-      color: var(--text-soft);
-    }
+    .hero-spacer { min-height: 300px; } /* Open center window for the 3D Prism */
 
-    /* Floating Glass Cards Visual (Flytech inspired) */
-    .hero-visual {
-      position: relative;
-      min-height: 400px;
-      display: grid;
-      place-items: center;
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: flex-end;
     }
-    .mock-card {
-      position: relative;
+    .spec-box {
       width: 100%;
-      max-width: 400px;
-      padding: 26px;
-      border-radius: var(--radius-xl);
+      max-width: 280px;
+      padding: 18px 20px;
+      border-radius: 18px;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      backdrop-filter: blur(24px);
-      box-shadow: var(--shadow-card);
-      animation: floatY 6.5s ease-in-out infinite;
+      backdrop-filter: blur(18px);
+      transition: transform 0.25s var(--ease), border-color 0.25s;
     }
-    @keyframes floatY {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
-    }
-    .mock-top {
+    .spec-box:hover { transform: translateX(-6px); border-color: var(--border-strong); }
+    .spec-k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-soft); margin-bottom: 4px; }
+    .spec-v { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; }
+    .spec-s { font-size: 0.78rem; color: var(--text-muted); }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      margin-bottom: 16px;
-      font-size: 0.78rem;
+      gap: 6px;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
       color: var(--text-soft);
     }
-    .pill-tag {
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      background: rgba(52, 211, 153, 0.14);
-      color: var(--good);
-      font-weight: 600;
-      font-size: 0.72rem;
+    .scroll-line {
+      width: 1px;
+      height: 34px;
+      background: linear-gradient(to bottom, var(--text-muted), transparent);
+      animation: dropLine 1.8s ease-in-out infinite;
     }
-    .mock-val {
+    @keyframes dropLine {
+      0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+      50% { transform: scaleY(1); opacity: 1; }
+      100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+    }
+
+    /* Scroll Story Chapters (triggers 3D pose shifts!) */
+    .story-band {
+      min-height: 75vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 40px;
+      padding: 80px 0;
+    }
+    .story-card {
+      padding: 32px;
+      border-radius: 26px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(22px);
+    }
+    .story-num {
       font-family: var(--font-display);
-      font-size: 2.35rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 6px;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      text-transform: uppercase;
     }
-    .mock-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 18px; }
-    .alloc-bar {
-      display: flex;
-      height: 10px;
-      border-radius: var(--radius-pill);
-      overflow: hidden;
-      gap: 3px;
+    .story-card h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
       margin-bottom: 14px;
     }
-    .seg-eq { background: linear-gradient(90deg, #6366f1, #818cf8); }
-    .seg-gd { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-    .seg-fd { background: linear-gradient(90deg, #10b981, #34d399); }
-    .mini-legend {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-    }
-    .float-badge {
-      position: absolute;
-      padding: 10px 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-card-solid);
-      border: 1px solid var(--border);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
-      font-size: 0.78rem;
-      animation: floatY 5.5s ease-in-out infinite reverse;
-    }
-    .float-badge strong { display: block; font-family: var(--font-display); font-size: 0.96rem; }
-    .fb-1 { top: 24px; left: -12px; }
-    .fb-2 { bottom: 28px; right: -8px; }
+    .story-card p { color: var(--text-muted); font-size: 0.98rem; }
 
-    /* Section Headings */
-    .section { padding: 56px 0; }
-    .sec-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-    .sec-head h2 {
+    /* Interactive Workbench */
+    .workbench-sec { padding: 80px 0 90px; }
+    .sec-title {
       font-family: var(--font-display);
-      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      font-size: clamp(2rem, 3.6vw, 3rem);
       letter-spacing: -0.03em;
+      margin-bottom: 10px;
     }
-    .sec-head p { color: var(--text-muted); font-size: 0.95rem; max-width: 520px; }
+    .sec-sub { color: var(--text-muted); max-width: 560px; margin-bottom: 32px; }
 
-    /* Main Simulator Workbench */
-    .workbench {
+    .wb-grid {
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 370px 1fr;
       gap: 22px;
       align-items: start;
     }
-    .panel {
+    .glass-panel {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
+      border-radius: 26px;
       padding: 24px;
-      backdrop-filter: blur(22px);
-      box-shadow: var(--shadow-card);
-    }
-    .panel-title {
-      font-family: var(--font-display);
-      font-size: 1.08rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      backdrop-filter: blur(24px);
     }
     .presets {
       display: grid;
@@ -458,25 +363,20 @@
       cursor: pointer;
       transition: all 0.2s var(--ease);
     }
-    .preset-btn:hover, .preset-btn.active {
+    .preset-btn.active, .preset-btn:hover {
       border-color: var(--accent);
       color: var(--text);
-      background: rgba(99, 102, 241, 0.16);
+      background: rgba(245, 158, 11, 0.14);
     }
 
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field { margin-bottom: 14px; }
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
     label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       margin-bottom: 6px;
-      font-weight: 500;
     }
     input[type="number"], select {
       width: 100%;
@@ -485,392 +385,407 @@
       border: 1px solid var(--border);
       background: var(--bg-input);
       color: var(--text);
-      font-size: 0.92rem;
-      font-family: var(--font-sans);
+      font-size: 0.9rem;
       outline: none;
-      transition: border-color 0.2s;
     }
-    input[type="number"]:focus, select:focus { border-color: var(--accent); }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-    .run-btn {
-      width: 100%;
-      margin-top: 8px;
-      padding: 13px 18px;
-      font-size: 0.95rem;
-    }
-    .run-btn:disabled { opacity: 0.6; cursor: wait; }
-    .status-line {
-      margin-top: 10px;
-      font-size: 0.76rem;
-      color: var(--text-soft);
-      text-align: center;
-      min-height: 18px;
-    }
+    input[type="number"]:focus, select:focus { border-color: var(--accent-2); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
-    /* Results Column */
-    .metrics-grid {
+    .run-btn { width: 100%; padding: 13px; font-size: 0.92rem; margin-top: 8px; justify-content: center; }
+    .status-line { margin-top: 10px; font-size: 0.75rem; color: var(--text-soft); text-align: center; }
+
+    .metrics {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
       margin-bottom: 18px;
     }
-    .metric {
-      padding: 16px;
-      border-radius: var(--radius-lg);
+    .m-card {
+      padding: 15px;
+      border-radius: 16px;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      transition: transform 0.22s var(--ease), border-color 0.22s;
     }
-    .metric:hover { transform: translateY(-2px); border-color: var(--border-strong); }
-    .metric-label { font-size: 0.74rem; color: var(--text-soft); margin-bottom: 6px; }
-    .metric-val {
-      font-family: var(--font-display);
-      font-size: 1.38rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .metric-diff { font-size: 0.74rem; color: var(--text-muted); margin-top: 4px; }
+    .m-k { font-size: 0.72rem; color: var(--text-soft); margin-bottom: 4px; }
+    .m-v { font-family: var(--font-display); font-size: 1.38rem; font-weight: 700; }
+    .m-s { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
 
-    .chart-box {
-      position: relative;
+    .chart-wrap {
       height: 290px;
-      margin-bottom: 18px;
       padding: 14px;
-      border-radius: var(--radius-lg);
+      border-radius: 18px;
       background: var(--bg-input);
       border: 1px solid var(--border);
+      margin-bottom: 16px;
     }
-
     .ai-box {
       padding: 18px 20px;
-      border-radius: var(--radius-lg);
+      border-radius: 18px;
       border: 1px solid var(--border-strong);
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(56, 189, 248, 0.06));
+      background: rgba(56, 189, 248, 0.06);
       margin-bottom: 14px;
     }
     .ai-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--accent-2);
+      margin-bottom: 6px;
     }
-    .ai-box p { font-size: 0.92rem; color: var(--text); line-height: 1.62; }
+    .ai-box p { font-size: 0.92rem; line-height: 1.62; }
 
-    .result-actions {
+    .actions-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
     }
-
-    /* Limitations & Rigor Grid */
-    .rigor-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-    .rigor-card {
-      padding: 22px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-card);
+    .ghost-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      transition: transform 0.25s var(--ease), border-color 0.25s;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .rigor-card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
-    .rigor-card h3 {
-      font-family: var(--font-display);
-      font-size: 1.05rem;
-      margin-bottom: 8px;
-    }
-    .rigor-card p { font-size: 0.88rem; color: var(--text-muted); }
+    .ghost-btn:hover { border-color: var(--border-strong); }
 
     footer {
-      padding: 40px 0 56px;
-      margin-top: 24px;
+      padding: 36px 0 54px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
-      align-items: center;
       flex-wrap: wrap;
       gap: 12px;
       font-size: 0.82rem;
       color: var(--text-soft);
     }
     footer a { color: var(--text-muted); text-decoration: none; }
-    footer a:hover { color: var(--text); }
 
-    /* Reveal Animation */
-    .reveal {
-      opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
-    }
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
     .reveal.in { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 980px) {
-      .hero { grid-template-columns: 1fr; padding-top: 48px; }
-      .hero-visual { min-height: 300px; }
-      .workbench { grid-template-columns: 1fr; }
-      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
-      .rigor-grid { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
-    }
-    @media (max-width: 520px) {
-      .metrics-grid { grid-template-columns: 1fr 1fr; }
-      .fb-1, .fb-2 { display: none; }
+      .hero-grid { grid-template-columns: 1fr; text-align: left; }
+      .hero-spacer { display: none; }
+      .hero-right { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+      .story-band { grid-template-columns: 1fr; min-height: auto; padding: 48px 0; }
+      .wb-grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .nav-links, .nav-sep { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="ambient">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
+  <canvas id="webgl-stage"></canvas>
+  <div class="vignette"></div>
+
+  <div class="content-layer">
+    <header>
+      <nav class="nav">
+        <a class="brand" href="#">
+          <span class="brand-star">R</span>
+          RiskLens AI
+        </a>
+        <div class="nav-links">
+          <a href="#story">Architecture</a>
+          <span class="nav-sep">|</span>
+          <a href="#simulator">Simulator</a>
+          <span class="nav-sep">|</span>
+          <a href="#limitations">Honest Limits</a>
+        </div>
+        <div class="nav-right">
+          <button id="themeToggle" class="theme-btn" title="Toggle Theme">☀️</button>
+          <a href="#simulator" class="pill-cta">Run Backtest ↗</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="wrap">
+      <!-- 1. Cinematic 3D Hero -->
+      <section class="hero">
+        <div class="bg-word">FOCUS</div>
+        <div class="hero-grid">
+          <div class="hero-left">
+            <h1>Master risk.<br />Outthink the <span>noise.</span></h1>
+            <p>Scroll to shift the 3D allocation gyro in real time—then stress-test Equity, Gold, and FD against a fair baseline.</p>
+            <a href="#simulator" class="pill-cta" style="padding:12px 24px;font-size:0.9rem;">Enter Workbench →</a>
+          </div>
+          <div class="hero-spacer"></div>
+          <div class="hero-right">
+            <div class="spec-box">
+              <div class="spec-k">60/20/20 Backtest (10Y)</div>
+              <div class="spec-v" id="heroFinalVal">₹13.92L</div>
+              <div class="spec-s">vs ₹14.01L pure equity</div>
+            </div>
+            <div class="spec-box">
+              <div class="spec-k">Max Drawdown</div>
+              <div class="spec-v" style="color:var(--good);" id="heroDrawdown">-1.5%</div>
+              <div class="spec-s">Equity baseline: -9.0%</div>
+            </div>
+            <div class="spec-box">
+              <div class="spec-k">Sharpe Ratio</div>
+              <div class="spec-v" style="color:var(--accent-2);" id="heroSharpe">0.71</div>
+              <div class="spec-s">Higher risk-adjusted return</div>
+            </div>
+          </div>
+        </div>
+        <div class="scroll-cue">
+          <span>Scroll to rotate</span>
+          <div class="scroll-line"></div>
+        </div>
+      </section>
+
+      <!-- 2. Scroll Story Chapter (3D Pose Shift #2) -->
+      <section id="story" class="story-band reveal">
+        <div class="story-card">
+          <div class="story-num">01 / Deterministic First</div>
+          <h2>Zero hallucinated numbers.</h2>
+          <p>Every ring you see represents a real asset class. Server-side math computes CAGR, volatility, Sharpe ratio (6% risk-free rate), and pure-index Max Drawdown before any AI narrative is generated.</p>
+        </div>
+        <div></div>
+      </section>
+
+      <!-- 3. Scroll Story Chapter (3D Pose Shift #3) -->
+      <section id="limitations" class="story-band reveal">
+        <div></div>
+        <div class="story-card">
+          <div class="story-num">02 / Radical Honesty</div>
+          <h2>We show where the model fails.</h2>
+          <p>No guaranteed-return claims. Our 10-year synthetic educational backtest excludes taxes, brokerage, exit loads, slippage, and inflation—so judges and students can verify every assumption directly.</p>
+        </div>
+      </section>
+
+      <!-- 4. Interactive Workbench -->
+      <section id="simulator" class="workbench-sec reveal">
+        <h2 class="sec-title">Live Portfolio Simulator</h2>
+        <p class="sec-sub">Move the sliders to physically reshape the 3D gyroscopic rings and run a live backtest against your chosen baseline.</p>
+
+        <div class="wb-grid">
+          <div class="glass-panel">
+            <div class="presets">
+              <button class="preset-btn" data-preset="conservative">Conservative</button>
+              <button class="preset-btn active" data-preset="balanced">Balanced</button>
+              <button class="preset-btn" data-preset="aggressive">Aggressive</button>
+            </div>
+
+            <div class="row2">
+              <div class="field">
+                <label>Initial (₹)</label>
+                <input id="initial" type="number" value="100000" min="1000" step="5000" />
+              </div>
+              <div class="field">
+                <label>Monthly SIP (₹)</label>
+                <input id="monthlySip" type="number" value="5000" min="0" step="500" />
+              </div>
+            </div>
+
+            <div class="row2">
+              <div class="field">
+                <label>Horizon (Years)</label>
+                <input id="years" type="number" value="10" min="3" max="10" />
+              </div>
+              <div class="field">
+                <label>Baseline</label>
+                <select id="baseline">
+                  <option value="equity">100% Equity Index</option>
+                  <option value="fd">100% Fixed Deposit</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label><span>Equity Index (Indigo Ring)</span><span id="eqVal">60%</span></label>
+              <input id="equity" type="range" min="0" max="100" value="60" />
+            </div>
+            <div class="field">
+              <label><span>Gold Hedge (Amber Ring)</span><span id="gdVal">20%</span></label>
+              <input id="gold" type="range" min="0" max="100" value="20" />
+            </div>
+            <div class="field">
+              <label><span>Fixed Deposit (Emerald Ring)</span><span id="fdVal">20%</span></label>
+              <input id="fd" type="range" min="0" max="100" value="20" />
+            </div>
+
+            <button id="runBtn" class="pill-cta run-btn">Run Risk Analysis →</button>
+            <div class="status-line" id="statusLine">Ready • Zero login required</div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="metrics">
+              <div class="m-card">
+                <div class="m-k">Final Value</div>
+                <div class="m-v" id="mFinal">₹13.92L</div>
+                <div class="m-s" id="mFinalDiff">vs ₹14.01L base</div>
+              </div>
+              <div class="m-card">
+                <div class="m-k">CAGR</div>
+                <div class="m-v" id="mCagr">7.12%</div>
+                <div class="m-s" id="mCagrDiff">vs 7.18% base</div>
+              </div>
+              <div class="m-card">
+                <div class="m-k">Max Drawdown</div>
+                <div class="m-v" id="mDd" style="color:var(--accent);">-1.5%</div>
+                <div class="m-s" id="mDdDiff">vs -9.0% base</div>
+              </div>
+              <div class="m-card">
+                <div class="m-k">Sharpe Ratio</div>
+                <div class="m-v" id="mSharpe" style="color:var(--good);">0.71</div>
+                <div class="m-s" id="mSharpeDiff">Vol: 6.99%</div>
+              </div>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas id="growthChart"></canvas>
+            </div>
+
+            <div class="ai-box">
+              <div class="ai-head">
+                <span>AI Risk & Limitation Explainer</span>
+                <span id="modeBadge">Mode: ready</span>
+              </div>
+              <p id="aiSummary">Run an analysis to compare your allocation against the baseline and inspect risk-adjusted performance.</p>
+            </div>
+
+            <div class="actions-row">
+              <span id="metaInfo" style="font-size:0.78rem;color:var(--text-soft);">Synthetic Educational Dataset (2016–2025)</span>
+              <button id="csvBtn" class="ghost-btn">Download CSV ↓</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>RiskLens AI • Built by Chirag Rathi • Educational Tool Only (Not Financial Advice)</span>
+        <div style="display:flex;gap:18px;">
+          <a href="https://chiragrathi.is-a.dev/" target="_blank" rel="noreferrer">Portfolio</a>
+          <a href="https://github.com/reactionboy415-collab" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </footer>
+    </main>
   </div>
-
-  <!-- Floating Glass Pill Nav -->
-  <header>
-    <nav class="nav">
-      <a class="brand" href="#">
-        <span class="brand-mark">R</span>
-        RiskLens AI
-      </a>
-      <div class="nav-links">
-        <a href="#simulator">Simulator</a>
-        <a href="#methodology">Methodology</a>
-        <a href="#limitations">Limitations</a>
-      </div>
-      <div class="nav-actions">
-        <button id="themeToggle" class="icon-btn" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">☀️</button>
-        <a href="#simulator" class="btn btn-primary" style="padding:8px 16px;font-size:0.82rem;">Try Live ↗</a>
-      </div>
-    </nav>
-  </header>
-
-  <main class="wrap">
-    <!-- Hero -->
-    <section class="hero reveal">
-      <div>
-        <div class="eyebrow">
-          <span class="eyebrow-dot"></span>
-          Educational Only • Not Financial Advice
-        </div>
-        <h1>
-          Test your portfolio.<br />
-          Know the <span class="serif-italic">real risk.</span>
-        </h1>
-        <p class="hero-sub">
-          Compare custom Equity, Gold, and Fixed Deposit allocations against a fair baseline using transparent 10-year data, drawdown stress metrics, and honest AI risk explanations.
-        </p>
-        <div class="hero-cta">
-          <a href="#simulator" class="btn btn-primary">Launch Simulator →</a>
-          <a href="#methodology" class="btn btn-ghost">How Math Works</a>
-        </div>
-        <div class="hero-stats">
-          <div>
-            <div class="stat-num" id="heroFinalVal">₹13.92L</div>
-            <div class="stat-lbl">60/20/20 Backtest (10Y)</div>
-          </div>
-          <div>
-            <div class="stat-num" style="color:var(--good);" id="heroDrawdown">-1.5%</div>
-            <div class="stat-lbl">Max Drawdown vs -9% Eq</div>
-          </div>
-          <div>
-            <div class="stat-num" id="heroSharpe">0.71</div>
-            <div class="stat-lbl">Sharpe Ratio (vs 0.47)</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-visual">
-        <div class="float-badge fb-1">
-          <span style="color:var(--text-soft);">Volatility Drop</span>
-          <strong style="color:var(--good);">6.99% vs 11.77%</strong>
-        </div>
-        <div class="mock-card">
-          <div class="mock-top">
-            <span>Balanced Allocation</span>
-            <span class="pill-tag">Verified Baseline</span>
-          </div>
-          <div class="mock-val" id="cardVal">₹13,92,491</div>
-          <div class="mock-sub">₹7,00,000 invested over 10 years • 7.12% CAGR</div>
-          <div class="alloc-bar">
-            <div class="seg-eq" id="barEq" style="width:60%"></div>
-            <div class="seg-gd" id="barGd" style="width:20%"></div>
-            <div class="seg-fd" id="barFd" style="width:20%"></div>
-          </div>
-          <div class="mini-legend">
-            <span id="legEq">● Equity 60%</span>
-            <span id="legGd">● Gold 20%</span>
-            <span id="legFd">● FD 20%</span>
-          </div>
-        </div>
-        <div class="float-badge fb-2">
-          <span style="color:var(--text-soft);">Reproducibility</span>
-          <strong>Open JSON + CSV</strong>
-        </div>
-      </div>
-    </section>
-
-    <!-- Simulator Workbench -->
-    <section id="simulator" class="section reveal">
-      <div class="sec-head">
-        <div>
-          <h2>Interactive Risk Simulator</h2>
-          <p>Choose a one-click preset or fine-tune your allocation to benchmark returns, volatility, and downside risk live.</p>
-        </div>
-      </div>
-
-      <div class="workbench">
-        <!-- Controls -->
-        <div class="panel">
-          <div class="panel-title">
-            <span>Portfolio Inputs</span>
-            <span id="sumBadge" style="font-size:0.76rem;color:var(--good);">Total: 100%</span>
-          </div>
-
-          <div class="presets">
-            <button class="preset-btn" data-preset="conservative">Conservative</button>
-            <button class="preset-btn active" data-preset="balanced">Balanced</button>
-            <button class="preset-btn" data-preset="aggressive">Aggressive</button>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label>Initial (₹)</label>
-              <input id="initial" type="number" value="100000" min="1000" step="5000" />
-            </div>
-            <div class="field">
-              <label>Monthly SIP (₹)</label>
-              <input id="monthlySip" type="number" value="5000" min="0" step="500" />
-            </div>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label>Horizon (Years)</label>
-              <input id="years" type="number" value="10" min="3" max="10" />
-            </div>
-            <div class="field">
-              <label>Compare Baseline</label>
-              <select id="baseline">
-                <option value="equity">100% Equity Index</option>
-                <option value="fd">100% Fixed Deposit</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><span>Equity Index</span><span id="eqVal">60%</span></label>
-            <input id="equity" type="range" min="0" max="100" value="60" />
-          </div>
-          <div class="field">
-            <label><span>Gold Hedge</span><span id="gdVal">20%</span></label>
-            <input id="gold" type="range" min="0" max="100" value="20" />
-          </div>
-          <div class="field">
-            <label><span>Fixed Deposit / Cash</span><span id="fdVal">20%</span></label>
-            <input id="fd" type="range" min="0" max="100" value="20" />
-          </div>
-
-          <button id="runBtn" class="btn btn-primary run-btn">Run Risk Analysis →</button>
-          <div class="status-line" id="statusLine">Ready • Zero login required</div>
-        </div>
-
-        <!-- Output -->
-        <div class="panel">
-          <div class="metrics-grid">
-            <div class="metric">
-              <div class="metric-label">Final Value</div>
-              <div class="metric-val" id="mFinal">₹13.92L</div>
-              <div class="metric-diff" id="mFinalDiff">vs ₹14.01L base</div>
-            </div>
-            <div class="metric">
-              <div class="metric-label">Annualized (CAGR)</div>
-              <div class="metric-val" id="mCagr">7.12%</div>
-              <div class="metric-diff" id="mCagrDiff">vs 7.18% base</div>
-            </div>
-            <div class="metric">
-              <div class="metric-label">Max Drawdown</div>
-              <div class="metric-val" id="mDd" style="color:var(--warn);">-1.5%</div>
-              <div class="metric-diff" id="mDdDiff">vs -9.0% base</div>
-            </div>
-            <div class="metric">
-              <div class="metric-label">Sharpe Ratio</div>
-              <div class="metric-val" id="mSharpe" style="color:var(--good);">0.71</div>
-              <div class="metric-diff" id="mSharpeDiff">Vol: 6.99%</div>
-            </div>
-          </div>
-
-          <div class="chart-box">
-            <canvas id="growthChart"></canvas>
-          </div>
-
-          <div class="ai-box">
-            <div class="ai-head">
-              <span>AI Risk & Limitation Explainer</span>
-              <span id="modeBadge" style="font-size:0.72rem;opacity:0.85;">Mode: ready</span>
-            </div>
-            <p id="aiSummary">
-              Click <strong>Run Risk Analysis</strong> to compare your allocation against the selected baseline and generate an honest, risk-first summary.
-            </p>
-          </div>
-
-          <div class="result-actions">
-            <span style="font-size:0.78rem;color:var(--text-soft);" id="metaInfo">Dataset: 2016–2025 Synthetic Educational Reference</span>
-            <button id="csvBtn" class="btn btn-ghost" style="padding:8px 16px;font-size:0.8rem;">Download CSV ↓</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Methodology & Limitations -->
-    <section id="methodology" class="section reveal">
-      <div class="sec-head">
-        <div>
-          <h2>Rigor, Data & Honest Limits</h2>
-          <p>Built for the AI in Finance Hackathon with full reproducibility and zero guaranteed-return claims.</p>
-        </div>
-      </div>
-      <div class="rigor-grid" id="limitations">
-        <div class="rigor-card">
-          <h3>Deterministic Math First</h3>
-          <p>CAGR, volatility, Sharpe ratio (6% risk-free rate), and pure-index Max Drawdown are calculated deterministically on the server before any AI layer runs—so numbers are never hallucinated.</p>
-        </div>
-        <div class="rigor-card">
-          <h3>Fair Baseline Comparison</h3>
-          <p>Every portfolio is evaluated side-by-side against <strong>100% Equity Index</strong> or <strong>100% Fixed Deposit</strong> over the exact same 3–10 year horizon and SIP inflows.</p>
-        </div>
-        <div class="rigor-card">
-          <h3>Where This Model Can Fail</h3>
-          <p>Taxes, brokerage, exit loads, slippage, and inflation are excluded. Past or synthetic annual returns never guarantee future performance or protect against black-swan crashes.</p>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <span>RiskLens AI • Built by Chirag Rathi • Educational Tool Only (Not Financial Advice)</span>
-      <div style="display:flex;gap:16px;">
-        <a href="https://chiragrathi.is-a.dev/" target="_blank" rel="noreferrer">Portfolio</a>
-        <a href="https://github.com/reactionboy415-collab" target="_blank" rel="noreferrer">GitHub</a>
-      </div>
-    </footer>
-  </main>
 
   <script>
     const $ = (id) => document.getElementById(id);
-    const themeToggle = $("themeToggle");
-    let chart = null;
-    let lastBacktest = null;
 
-    // Theme Toggle
+    // --- THREE.JS SCROLL-DRIVEN 3D RISK GYROSCOPE ---
+    const canvas = $("webgl-stage");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 7.2);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+    scene.add(ambient);
+    const keyLight = new THREE.DirectionalLight(0x38bdf8, 2.2);
+    keyLight.position.set(5, 6, 5);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0xf59e0b, 1.8);
+    rimLight.position.set(-6, -3, 4);
+    scene.add(rimLight);
+
+    const gyro = new THREE.Group();
+    scene.add(gyro);
+
+    // Core faceted risk prism
+    const coreGeo = new THREE.OctahedronGeometry(1.05, 0);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      metalness: 0.9,
+      roughness: 0.15,
+      emissive: 0x1e1b4b,
+      emissiveIntensity: 0.55
+    });
+    const core = new THREE.Mesh(coreGeo, coreMat);
+    gyro.add(core);
+
+    // Wireframe shell
+    const wire = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.55, 0)),
+      new THREE.LineBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.45 })
+    );
+    gyro.add(wire);
+
+    // 3 Asset Allocation Rings (Indigo = Equity, Amber = Gold, Emerald = FD)
+    const ringEq = new THREE.Mesh(
+      new THREE.TorusGeometry(2.15, 0.055, 16, 120),
+      new THREE.MeshStandardMaterial({ color: 0x818cf8, metalness: 0.85, roughness: 0.2, emissive: 0x312e81, emissiveIntensity: 0.4 })
+    );
+    const ringGd = new THREE.Mesh(
+      new THREE.TorusGeometry(2.55, 0.045, 16, 120),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.2, emissive: 0x78350f, emissiveIntensity: 0.4 })
+    );
+    const ringFd = new THREE.Mesh(
+      new THREE.TorusGeometry(2.95, 0.035, 16, 120),
+      new THREE.MeshStandardMaterial({ color: 0x34d399, metalness: 0.85, roughness: 0.2, emissive: 0x064e3b, emissiveIntensity: 0.35 })
+    );
+    ringEq.rotation.x = 1.1;
+    ringGd.rotation.y = 0.85;
+    ringFd.rotation.x = -0.7;
+    gyro.add(ringEq, ringGd, ringFd);
+
+    // Subtle Starfield Particles
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 260;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount * 3; i++) starPos[i] = (Math.random() - 0.5) * 26;
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.04, transparent: true, opacity: 0.55 }));
+    scene.add(stars);
+
+    let scrollProg = 0;
+    let targetMouseX = 0, targetMouseY = 0;
+    window.addEventListener("scroll", () => {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollProg = window.scrollY / max;
+    }, { passive: true });
+    window.addEventListener("mousemove", (e) => {
+      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 0.7;
+      targetMouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
+    }, { passive: true });
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      const t = performance.now() * 0.0005;
+
+      // Scroll-driven "pose change": shift position, tilt, scale, and camera angle
+      const poseX = Math.sin(scrollProg * Math.PI * 2) * 1.9;
+      const poseY = Math.cos(scrollProg * Math.PI) * 0.35;
+      const poseScale = 1 - Math.abs(scrollProg - 0.85) * 0.28;
+
+      gyro.position.x += (poseX - gyro.position.x) * 0.06;
+      gyro.position.y += (poseY - gyro.position.y) * 0.06;
+      gyro.scale.lerp(new THREE.Vector3(poseScale, poseScale, poseScale), 0.06);
+
+      gyro.rotation.y += ((scrollProg * Math.PI * 2.4 + targetMouseX + t * 0.35) - gyro.rotation.y) * 0.05;
+      gyro.rotation.x += ((scrollProg * Math.PI * 0.9 + targetMouseY) - gyro.rotation.x) * 0.05;
+
+      core.rotation.y = -t * 0.7;
+      wire.rotation.z = t * 0.25;
+      ringEq.rotation.z = t * 0.45 + scrollProg * 3.0;
+      ringGd.rotation.x = t * 0.32 - scrollProg * 2.2;
+      ringFd.rotation.y = -t * 0.28 + scrollProg * 1.8;
+
+      camera.position.z += ((7.2 - scrollProg * 1.4) - camera.position.z) * 0.05;
+      stars.rotation.y = t * 0.04;
+      renderer.render(scene, camera);
+    }
+    animate3D();
+
+    // --- THEME TOGGLE ---
+    const themeToggle = $("themeToggle");
     const savedTheme = localStorage.getItem("rl_theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
     themeToggle.textContent = savedTheme === "dark" ? "☀️" : "🌙";
@@ -882,113 +797,64 @@
       if (lastBacktest) renderChart(lastBacktest);
     };
 
-    // Scroll Reveal
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("in"); });
-    }, { threshold: 0.1 });
-    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+    // Reveal Observer
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add("in"); }), { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-    // Presets & Sliders
-    const PRESETS = {
-      conservative: [20, 30, 50],
-      balanced: [60, 20, 20],
-      aggressive: [90, 10, 0]
-    };
+    // --- SIMULATOR LOGIC ---
+    let chart = null;
+    let lastBacktest = null;
+    const PRESETS = { conservative: [20, 30, 50], balanced: [60, 20, 20], aggressive: [90, 10, 0] };
 
     function syncSliders() {
       const eq = Number($("equity").value);
       const gd = Number($("gold").value);
       const fd = Number($("fd").value);
-      const sum = eq + gd + fd || 1;
       $("eqVal").textContent = `${eq}%`;
       $("gdVal").textContent = `${gd}%`;
       $("fdVal").textContent = `${fd}%`;
-      const rawSum = eq + gd + fd;
-      $("sumBadge").textContent = rawSum === 100 ? "Total: 100%" : `Normalized (${rawSum}%)`;
-      $("sumBadge").style.color = rawSum === 100 ? "var(--good)" : "var(--warn)";
-
-      $("barEq").style.width = `${(eq / sum) * 100}%`;
-      $("barGd").style.width = `${(gd / sum) * 100}%`;
-      $("barFd").style.width = `${(fd / sum) * 100}%`;
-      $("legEq").textContent = `● Equity ${Math.round((eq / sum) * 100)}%`;
-      $("legGd").textContent = `● Gold ${Math.round((gd / sum) * 100)}%`;
-      $("legFd").textContent = `● FD ${Math.round((fd / sum) * 100)}%`;
+      // Physically scale the 3D rings to reflect live allocation!
+      ringEq.scale.setScalar(0.75 + (eq / 100) * 0.45);
+      ringGd.scale.setScalar(0.75 + (gd / 100) * 0.45);
+      ringFd.scale.setScalar(0.75 + (fd / 100) * 0.45);
     }
 
     ["equity", "gold", "fd"].forEach((id) => $(id).addEventListener("input", syncSliders));
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const [e, g, f] = PRESETS[btn.dataset.preset];
+    document.querySelectorAll(".preset-btn").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".preset-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        const [e, g, f] = PRESETS[b.dataset.preset];
         $("equity").value = e; $("gold").value = g; $("fd").value = f;
         syncSliders();
         runAnalysis();
       };
     });
 
-    function fmtLakh(v) {
-      if (v >= 100000) return `₹${(v / 100000).toFixed(2)}L`;
-      return `₹${Math.round(v).toLocaleString("en-IN")}`;
-    }
+    const fmtLakh = (v) => v >= 100000 ? `₹${(v / 100000).toFixed(2)}L` : `₹${Math.round(v).toLocaleString("en-IN")}`;
 
     function renderChart(bt) {
       const ctx = $("growthChart").getContext("2d");
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      const gridColor = isDark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.07)";
-      const tickColor = isDark ? "#98a2b8" : "#475569";
-
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      const grid = dark ? "rgba(255,255,255,0.06)" : "rgba(10,14,25,0.08)";
+      const tick = dark ? "#9aa3b2" : "#4b5563";
       if (chart) chart.destroy();
       chart = new Chart(ctx, {
         type: "line",
         data: {
           labels: bt.labels,
           datasets: [
-            {
-              label: "Your Portfolio",
-              data: bt.portfolio.yearlyValues,
-              borderColor: "#6366f1",
-              backgroundColor: "rgba(99, 102, 241, 0.14)",
-              fill: true,
-              tension: 0.34,
-              borderWidth: 2.6,
-              pointRadius: 3.5,
-              pointBackgroundColor: "#6366f1"
-            },
-            {
-              label: bt.baselineLabel,
-              data: bt.baseline.yearlyValues,
-              borderColor: "#34d399",
-              borderDash: [6, 5],
-              fill: false,
-              tension: 0.34,
-              borderWidth: 2,
-              pointRadius: 2.5,
-              pointBackgroundColor: "#34d399"
-            }
+            { label: "Your Portfolio", data: bt.portfolio.yearlyValues, borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.12)", fill: true, tension: 0.35, borderWidth: 2.6, pointRadius: 3 },
+            { label: bt.baselineLabel, data: bt.baseline.yearlyValues, borderColor: "#38bdf8", borderDash: [6, 5], fill: false, tension: 0.35, borderWidth: 2, pointRadius: 2 }
           ]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { labels: { color: tickColor, usePointStyle: true, font: { family: "Inter", size: 12 } } },
-            tooltip: {
-              callbacks: {
-                label: (c) => `${c.dataset.label}: ₹${Math.round(c.parsed.y).toLocaleString("en-IN")}`
-              }
-            }
-          },
+          plugins: { legend: { labels: { color: tick, usePointStyle: true } } },
           scales: {
-            x: { grid: { color: gridColor }, ticks: { color: tickColor } },
-            y: {
-              grid: { color: gridColor },
-              ticks: {
-                color: tickColor,
-                callback: (v) => fmtLakh(v)
-              }
-            }
+            x: { grid: { color: grid }, ticks: { color: tick } },
+            y: { grid: { color: grid }, ticks: { color: tick, callback: (v) => fmtLakh(v) } }
           }
         }
       });
@@ -997,7 +863,7 @@
     async function runAnalysis() {
       const btn = $("runBtn");
       btn.disabled = true;
-      $("statusLine").textContent = "Running backtest & risk summary...";
+      $("statusLine").textContent = "Computing backtest & risk summary...";
       try {
         const res = await fetch("/api/analyze", {
           method: "POST",
@@ -1013,13 +879,9 @@
           })
         });
         const data = await res.json();
-        if (!res.ok || !data.ok) {
-          $("statusLine").textContent = data.error || `Error ${res.status}`;
-          return;
-        }
+        if (!res.ok || !data.ok) { $("statusLine").textContent = data.error || "Error"; return; }
         const bt = data.backtest;
         lastBacktest = bt;
-
         $("mFinal").textContent = fmtLakh(bt.portfolio.finalValue);
         $("mFinalDiff").textContent = `vs ${fmtLakh(bt.baseline.finalValue)} base`;
         $("mCagr").textContent = `${bt.portfolio.cagrPct}%`;
@@ -1028,38 +890,28 @@
         $("mDdDiff").textContent = `vs ${bt.baseline.maxDrawdownPct}% base`;
         $("mSharpe").textContent = `${bt.portfolio.sharpeRatio}`;
         $("mSharpeDiff").textContent = `Vol: ${bt.portfolio.volatilityPct}%`;
-
         $("heroFinalVal").textContent = fmtLakh(bt.portfolio.finalValue);
         $("heroDrawdown").textContent = `${bt.portfolio.maxDrawdownPct}%`;
         $("heroSharpe").textContent = `${bt.portfolio.sharpeRatio}`;
-        $("cardVal").textContent = `₹${bt.portfolio.finalValue.toLocaleString("en-IN")}`;
-
         $("aiSummary").textContent = data.aiSummary;
         $("modeBadge").textContent = `Mode: ${data.mode}`;
         $("metaInfo").textContent = `${bt.dataSource} • ${data.meta.ms} ms`;
         $("statusLine").textContent = `Done • ${data.meta.remaining} analyses left today`;
-
         renderChart(bt);
-      } catch (err) {
-        $("statusLine").textContent = err.message;
+      } catch (e) {
+        $("statusLine").textContent = e.message;
       } finally {
         btn.disabled = false;
       }
     }
 
     $("runBtn").onclick = runAnalysis;
-
-    // Export CSV for Judge Reproducibility
     $("csvBtn").onclick = () => {
       if (!lastBacktest) return;
       const rows = [["Year", "Your Portfolio (INR)", `${lastBacktest.baselineLabel} (INR)`]];
-      lastBacktest.labels.forEach((yr, i) => {
-        rows.push([yr, lastBacktest.portfolio.yearlyValues[i], lastBacktest.baseline.yearlyValues[i]]);
-      });
-      const csv = rows.map((r) => r.join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      lastBacktest.labels.forEach((yr, i) => rows.push([yr, lastBacktest.portfolio.yearlyValues[i], lastBacktest.baseline.yearlyValues[i]]));
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
       a.download = "risklens-backtest.csv";
       a.click();
     };
