@@ -64,14 +64,59 @@ Backtest configuration: **₹1,00,000 initial**, **₹5,000/month SIP**, **10-ye
 
 ## Project Structure
 
-```text
-risklens-ai/
-├── api/
-│   └── analyze.js              # Stage 1: Math Engine + Stage 2: Hardened AI Proxy
-├── data/
-│   └── historical_returns.json # Transparent 10-year synthetic reference dataset
-├── public/
-│   └── index.html              # Responsive 3D WebGL UI + Chart.js + CSV Export
-├── package.json
-├── vercel.json
-└── README.md
+    risklens-ai/
+    ├── api/
+    │   └── analyze.js              # Stage 1: Math Engine + Stage 2: Hardened AI Proxy
+    ├── data/
+    │   └── historical_returns.json # Transparent 10-year synthetic reference dataset
+    ├── public/
+    │   └── index.html              # Responsive 3D WebGL UI + Chart.js + CSV Export
+    ├── package.json
+    ├── vercel.json
+    └── README.md
+
+---
+
+## Local Setup & Deployment
+
+### 1. Clone the repository
+
+    git clone [https://github.com/reactionboy415-collab/risklens-ai.git](https://github.com/reactionboy415-collab/risklens-ai.git)
+    cd risklens-ai
+
+### 2. Configure Environment Variables
+
+Add these in your local `.env` or **Vercel Dashboard → Settings → Environment Variables** (never commit secrets to Git):
+
+    KRAYA_API_URL=your_ai_endpoint_url
+    KRAYA_BEARER_TOKEN=your_bearer_token
+    KRAYA_ORG_SLUG=your_org_slug
+    COOKIE_SECRET=any_random_32_char_string
+    DAILY_LIMIT=25
+
+> *Note:* If the upstream AI variables are omitted or temporarily unavailable, the app automatically switches to its built-in **deterministic-fallback** risk explainer so all calculations remain runnable.
+
+### 3. Run Locally
+
+    npm i -g vercel
+    vercel dev
+
+Open `http://localhost:3000` in your browser.
+
+---
+
+## Attribution & Built With
+
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript
+- **3D Engine:** [Three.js](https://threejs.org/) (`r128`)
+- **Charts:** [Chart.js](https://www.chartjs.org/) (`v4.4.7`)
+- **Typography:** Google Fonts (`Space Grotesk`, `Instrument Serif`, `Inter`)
+- **Backend & Hosting:** Node.js & Vercel Serverless Functions
+
+---
+
+## Author
+
+Built by **Chirag Rathi**  
+- Portfolio: [chiragrathi.is-a.dev](https://chiragrathi.is-a.dev/)  
+- GitHub: [@reactionboy415-collab](https://github.com/reactionboy415-collab)
